@@ -1,0 +1,38 @@
+appId: de.diashow.app
+productName: Diashow
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+extraResources:
+  # Von scripts/fetch-tools.mjs geladen
+  - from: resources/bin/${os}
+    to: bin
+  - from: resources/LIZENZEN.txt
+    to: bin/LIZENZEN.txt
+npmRebuild: false
+publish: null
+mac:
+  category: public.app-category.photography
+  target: dmg
+  # Ohne Apple-Entwicklerkonto: nur lokal signiert, nicht beglaubigt
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+  # yt-dlp ist schon signiert.
+  signIgnore: /Contents/Resources/bin/
+  extendInfo:
+    NSDesktopFolderUsageDescription: Diashow zeigt Fotos, Videos und Musik aus diesem Ordner an.
+    NSDocumentsFolderUsageDescription: Diashow zeigt Fotos, Videos und Musik aus diesem Ordner an.
+    NSDownloadsFolderUsageDescription: Diashow zeigt Fotos, Videos und Musik aus diesem Ordner an.
+    NSRemovableVolumesUsageDescription: Diashow zeigt Fotos, Videos und Musik von diesem Laufwerk an.
+dmg:
+  artifactName: Diashow-${version}-${arch}.${ext}
+win:
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  artifactName: Diashow-${version}-Setup.${ext}

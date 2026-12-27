@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  # Von Hand gestartet entstehen nur die Dateien, kein Release.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - name: mac
+            os: macos-latest
+            system: mac
+            target: --mac --arm64 --x64
+          - name: windows
+            os: windows-latest
+            system: win
+            target: --win --x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Passt der Tag zur Version?
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run tools -- ${{ matrix.system }}
+      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - name: Mac-App ausprobieren
+        if: runner.os == 'macOS'
+        run: npm run smoke -- dist/mac-arm64/Diashow.app/Contents/MacOS/Diashow
+      - name: Windows-Setup installieren und ausprobieren
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/*-Setup.exe
+          $install = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Setup endete mit $($install.ExitCode)" }
+          npm run smoke -- "$env:LOCALAPPDATA\Programs\diashow\Diashow.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.dmg
+            dist/*-Setup.exe
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: setups
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" setups/* --title "Diashow ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

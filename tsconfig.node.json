@@ -1,0 +1,7 @@
+{
+  "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
+  "include": ["electron.vite.config.*", "vitest.config.mts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "tests/**/*", "src/renderer/src/player/sequencer.ts",
+    "src/renderer/src/player/beats.ts",
+    "src/renderer/src/player/beatPlan.ts"],
+  "compilerOptions": { "composite": true, "types": ["electron-vite/node"] }
+}

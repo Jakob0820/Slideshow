@@ -1,0 +1,7 @@
+Diashow lädt YouTube-Links mit yt-dlp herunter. Es liegt unverändert in diesem Ordner und ist ein
+eigenständiges Programm.
+
+yt-dlp (Unlicense)
+  Projekt und Quellcode: https://github.com/yt-dlp/yt-dlp
+  Die fertigen Programmdateien von yt-dlp enthalten Bestandteile unter der GPLv3 und weiteren Lizenzen.
+  Alle Lizenztexte und die Quellen: _internal/THIRD_PARTY_LICENSES.txt
